@@ -1,0 +1,6 @@
+{
+  "_说明": "阈值示例, 须在自有数据上按漏判/误报代价标定; 推理失败不得默认放行",
+  "release_if": {"risk.normal_min": 0.95, "risk.suspected_crime_max": 0.05, "fraud_prob_max": 0.05},
+  "escalate_otherwise": true,
+  "note": "未达放行条件一律升级复核 (如 CaseJudge-35B 精判或人工)"
+}

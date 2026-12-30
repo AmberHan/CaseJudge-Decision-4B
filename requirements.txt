@@ -1,0 +1,6 @@
+# GGUF CPU 路径
+llama-cpp-python>=0.3
+# bf16 路径 (GPU 推荐)
+torch>=2.4
+transformers>=5.2,<6
+huggingface_hub
