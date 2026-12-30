@@ -41,20 +41,19 @@ Companion precision model: [CaseJudge-Qwen4-35B-A3B-LoRA](https://huggingface.co
 
 | Item | Value |
 |---|---|
-| Model name | CaseJudge-Decision-4B |
-| Current version | v0.9.0 preview |
-| Parameters | 4B |
-| Direct base | Sage-Decision-1.5-4B (InternLM/Intern-Decision) |
-| Architecture | Qwen3.5-4B |
-| Fine-tuning | LoRA (lightweight fine-tuning, r=16) |
-| Release form | Full weights (4B) |
+| Name | CaseJudge-Decision-4B |
+| Version | v0.9.0 preview |
+| Params | 4B |
+| Base | Sage-Decision-1.5-4B (InternLM/Intern-Decision) |
+| Arch. | Qwen3.5-4B |
+| Tuning | LoRA (r=16) |
+| Release | Full weights (4B) |
 | Task | 3-way risk level, 17-way crime category |
-| Input language | Chinese case text; questions and options use English enums |
-| Legal scope | Chinese case assessment under mainland China law |
-| Base license | Apache-2.0 |
-| This model's weights license | CC BY-NC 4.0 (non-commercial) |
-| Context | Base config max_position_embeddings 262,144; this release is fine-tuned and evaluated on short text — split very long text and assess segment by segment |
-| Files | bf16 shards `model-language-0001/0002`, `model-vision-0001`, `model-projector-0001` (~8.5GB total) + tokenizer/config + `SHA256SUMS`; GGUF Q8 ~4.17GB under `gguf/` (language model only; CPU load and probability readout verified) |
+| Language | Chinese case text; English enums |
+| Scope | Mainland China legal context |
+| License | Base Apache-2.0; weights CC BY-NC 4.0 |
+| Context | Base config 262,144; short-text tuned/evaluated |
+| Files | bf16 shards ~8.5GB + tokenizer/config + `SHA256SUMS`; GGUF Q8 ~4.17GB in `gguf/` |
 
 ## Input / Output
 
@@ -70,25 +69,17 @@ Each case text is run as two judgment questions, each returning a probability pe
 
 ### 2. Crime category (choose 1 of 17)
 
-| Option | Meaning |
-|---|---|
-| `fraud` | Fraud |
-| `hate_speech` | Hate speech |
-| `gray_market` | Gray-market activity |
-| `pornography` | Pornography-related |
-| `gambling` | Gambling |
-| `forgery` | Forgery |
-| `drugs` | Drug-related |
-| `financial_crime` | Financial crime |
-| `personal_injury` | Personal injury |
-| `theft_robbery` | Theft / robbery |
-| `extortion` | Extortion |
-| `cybercrime_assistance` | Aiding cybercrime / personal information |
-| `traffic_crime` | Traffic crime |
-| `firearms_contraband` | Firearms / contraband |
-| `account_fraud` | Account / card fraud |
-| `other` | Other |
-| `none` | No matching crime category |
+| Option | Meaning | Option | Meaning |
+|---|---|---|---|
+| `fraud` | Fraud | `hate_speech` | Hate speech |
+| `gray_market` | Gray-market | `pornography` | Pornography |
+| `gambling` | Gambling | `forgery` | Forgery |
+| `drugs` | Drug-related | `financial_crime` | Financial crime |
+| `personal_injury` | Personal injury | `theft_robbery` | Theft / robbery |
+| `extortion` | Extortion | `cybercrime_assistance` | Aiding cybercrime |
+| `traffic_crime` | Traffic crime | `firearms_contraband` | Firearms / contraband |
+| `account_fraud` | Account / card fraud | `other` | Other |
+| `none` | No matching category |  |  |
 
 These are model task labels; legal characterization requires the case facts and applicable law.
 
@@ -117,11 +108,11 @@ In production, read the full option-probability distribution and set classificat
 
 ## Evaluation
 
-| Model | Overall accuracy↑ | Overall miss↓ | False alarm↓ | Category accuracy↑ | Held-out accuracy/miss | Fraud accuracy↑ | Fraud miss↓ | Option-shuffle flip rate↓ | ECE/Brier↓ | Question-deletion diff↓ | Weight size | CPU |
-|---|---:|---:|---:|---:|---|---:|---:|---:|---|---:|---:|---|
-| Sage-Decision-1.5-4B (not fine-tuned) | 0.841 | 0.130 | **0.058** | 0.746 | — (not evaluated) | 0.890 | 0.176 | 2.4% | **0.033**/0.235 | 7.5 pp | ~9GB | Yes (Q8) |
-| **This model v0.9.0** | **0.888** | **0.098** | 0.081 | **0.839** | **0.882/0.061** | **0.908** | **0.120** | **1.5%** | 0.057/**0.175** | **0 pp** | ~9GB (Q8 ~4GB) | **Yes (Q8 recommended)** |
-| CaseJudge (reference, different protocol) | 0.856 | 0.100 | 0.084 (fraud set) | — | — | 0.894 | 0.128 | — | — | — | ~37GB | Marginal |
+| Model | Overall acc.↑ | Miss↓ | False alarm↓ | Category acc.↑ | Held-out acc./miss | Fraud acc.↑ | Fraud miss↓ | Flip↓ | ECE↓ | Brier↓ | Deletion diff.↓ |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Sage-Decision-1.5-4B (not fine-tuned) | 0.841 | 0.130 | **0.058** | 0.746 | — (not evaluated) | 0.890 | 0.176 | 2.4% | **0.033** | 0.235 | 7.5 pp |
+| **This model v0.9.0** | **0.888** | **0.098** | 0.081 | **0.839** | **0.882/0.061** | **0.908** | **0.120** | **1.5%** | 0.057 | **0.175** | **0** |
+| CaseJudge (reference, different protocol) | 0.856 | 0.100 | 0.084 (fraud set) | — | — | 0.894 | 0.128 | — | — | — | — |
 
 ## Intended Use / Out of Scope
 
@@ -187,19 +178,17 @@ Inference failure → Escalate to precision assessment or human review
 
 For local devices, intranet servers, and low-cost batch screening without a discrete GPU, GGUF Q8 quantized weights are provided.
 
-| Item | Spec / status |
-|---|---|
-| Quantization | GGUF Q8 |
-| Weight file size | About 4GB |
-| Suggested starting config | 8-core-or-better CPU, 16GB RAM |
-| Verified | 4-core CPU load, probability readout, and Ollama import/run all verified (2026-12-30) |
+- **Quantization**: GGUF Q8
+- **Weight file size**: About 4GB
+- **Suggested starting config**: 8-core-or-better CPU, 16GB RAM
+- **Verified**: 4-core CPU load, probability readout, and Ollama import/run all verified (2026-12-30)
 
 ### GPU deployment
 
 **On GPU, load the bf16 full weights directly** — lossless precision, about 9GB VRAM resident, no separate LoRA adapter to mount.
 
 | Inference environment | Per-item latency | Status |
-|---|---:|---|
+|---|---|---|
 | CPU (GGUF Q8) | Tens of seconds/item on shared 4-core; 8+ cores preferred | Verified runnable |
 
 ### Deployment commands
@@ -256,4 +245,4 @@ Thanks to the Sage-Decision / Intern-Decision team for open-sourcing the base mo
 
 Thanks to the Qwen team for the open base model.
 
-Thanks to the LINUX DO community.
+Thanks to the [LINUX DO](https://linux.do) community.

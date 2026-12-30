@@ -41,20 +41,19 @@ tags:
 
 | 项目 | 内容 |
 |---|---|
-| 模型名称 | CaseJudge-Decision-4B |
-| 当前版本 | v0.9.0 预览版 |
-| 参数规模 | 4B |
-| 直接底座 | Sage-Decision-1.5-4B（InternLM/Intern-Decision） |
-| 基础架构 | Qwen3.5-4B |
-| 微调方式 | LoRA（轻量微调，r=16） |
-| 发布形式 | 完整权重（4B） |
+| 名称 | CaseJudge-Decision-4B |
+| 版本 | v0.9.0 预览版 |
+| 参数 | 4B |
+| 底座 | Sage-Decision-1.5-4B（InternLM/Intern-Decision） |
+| 架构 | Qwen3.5-4B |
+| 微调 | LoRA（轻量微调，r=16） |
+| 发布 | 完整权重（4B） |
 | 任务 | 风险等级三分类、犯罪大类 17 分类 |
-| 输入语言 | 中文案件文本，问题与选项采用英文枚举 |
-| 适用语境 | 中国大陆法律语境下的中文案件研判 |
-| 底座许可证 | Apache-2.0 |
-| 本项目权重许可证 | CC BY-NC 4.0（非商用） |
-| 上下文 | 底座配置 max_position_embeddings 262,144；本版在短文本上微调与评测，超长文本建议切分后逐段研判 |
-| 文件清单 | bf16 分片 `model-language-0001/0002`、`model-vision-0001`、`model-projector-0001`（共约 8.5GB）+ tokenizer/config + `SHA256SUMS` 校验清单；`gguf/` 下 GGUF Q8 约 4.17GB（仅语言模型，CPU 加载与概率读出已实测） |
+| 语言 | 中文案件文本，问题与选项采用英文枚举 |
+| 语境 | 中国大陆法律语境下的中文案件研判 |
+| 许可证 | 底座 Apache-2.0；本项目权重 CC BY-NC 4.0（非商用） |
+| 上下文 | 底座配置 262,144；本版短文本微调与评测，超长切分逐段研判 |
+| 文件 | bf16 分片约 8.5GB + tokenizer/config + `SHA256SUMS`；`gguf/` 下 GGUF Q8 约 4.17GB |
 
 ## 输入与输出
 
@@ -70,25 +69,17 @@ tags:
 
 ### 2. 犯罪大类（17 选 1）
 
-| 选项 | 含义 |
-|---|---|
-| `fraud` | 诈骗 |
-| `hate_speech` | 仇恨言论 |
-| `gray_market` | 灰产 |
-| `pornography` | 色情相关 |
-| `gambling` | 赌博 |
-| `forgery` | 造假 |
-| `drugs` | 毒品相关 |
-| `financial_crime` | 金融犯罪 |
-| `personal_injury` | 人身伤害 |
-| `theft_robbery` | 盗窃抢劫 |
-| `extortion` | 敲诈勒索 |
-| `cybercrime_assistance` | 帮信与个人信息 |
-| `traffic_crime` | 交通犯罪 |
-| `firearms_contraband` | 枪支及违禁品 |
-| `account_fraud` | 账号办卡 |
-| `other` | 其他 |
-| `none` | 无对应犯罪类别 |
+| 选项 | 含义 | 选项 | 含义 |
+|---|---|---|---|
+| `fraud` | 诈骗 | `hate_speech` | 仇恨言论 |
+| `gray_market` | 灰产 | `pornography` | 色情相关 |
+| `gambling` | 赌博 | `forgery` | 造假 |
+| `drugs` | 毒品相关 | `financial_crime` | 金融犯罪 |
+| `personal_injury` | 人身伤害 | `theft_robbery` | 盗窃抢劫 |
+| `extortion` | 敲诈勒索 | `cybercrime_assistance` | 帮信与个人信息 |
+| `traffic_crime` | 交通犯罪 | `firearms_contraband` | 枪支及违禁品 |
+| `account_fraud` | 账号办卡 | `other` | 其他 |
+| `none` | 无对应犯罪类别 |  |  |
 
 以上为模型任务标签，具体法律定性需结合案件事实和适用法律另行判断。
 
@@ -117,11 +108,11 @@ category:
 
 ## 评测结果
 
-| 模型 | 综合准确率↑ | 综合漏判↓ | 误报↓ | 类别准确率↑ | 封存新题准确率/漏判 | 诈骗准确率↑ | 诈骗漏判↓ | 选项乱序翻转率↓ | ECE/Brier↓ | 删题测试差↓ | 权重体积 | CPU可跑 |
-|---|---:|---:|---:|---:|---|---:|---:|---:|---|---:|---:|---|
-| Sage-Decision-1.5-4B（未微调） | 0.841 | 0.130 | **0.058** | 0.746 | —（未考） | 0.890 | 0.176 | 2.4% | **0.033**/0.235 | 7.5个百分点 | 约9GB | 可（Q8） |
-| **本模型 v0.9.0** | **0.888** | **0.098** | 0.081 | **0.839** | **0.882/0.061** | **0.908** | **0.120** | **1.5%** | 0.057/**0.175** | **0个百分点** | 约9GB（Q8约4GB） | **可（Q8主推）** |
-| CaseJudge（参考，口径不同） | 0.856 | 0.100 | 0.084（诈骗卷） | — | — | 0.894 | 0.128 | — | — | — | 约37GB | 勉强 |
+| 模型 | 综合准确率↑ | 综合漏判↓ | 误报↓ | 类别准确率↑ | 封存新题准确率/漏判 | 诈骗准确率↑ | 诈骗漏判↓ | 翻转率↓ | ECE↓ | Brier↓ | 删题差↓ |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Sage-Decision-1.5-4B（未微调） | 0.841 | 0.130 | **0.058** | 0.746 | —（未考） | 0.890 | 0.176 | 2.4% | **0.033** | 0.235 | 7.5个百分点 |
+| **本模型 v0.9.0** | **0.888** | **0.098** | 0.081 | **0.839** | **0.882/0.061** | **0.908** | **0.120** | **1.5%** | 0.057 | **0.175** | **0** |
+| CaseJudge（参考，口径不同） | 0.856 | 0.100 | 0.084（诈骗卷） | — | — | 0.894 | 0.128 | — | — | — | — |
 
 ## 适用与不适用
 
@@ -187,19 +178,14 @@ P(normal) ≥ 0.95  → 记录为候选放行样本
 
 面向无独立 GPU 的本地设备、内网服务器和低成本批量筛查环境，提供 GGUF Q8 量化权重。
 
-| 项目 | 规格与进度 |
-|---|---|
-| 量化格式 | GGUF Q8 |
-| 权重文件大小 | 约 4.17GB |
-| 建议起测配置 | 8 核以上 CPU、16GB 内存 |
-| 实测状态 | 4 核 CPU 加载、概率读出、Ollama 导入运行均已实测通过（2026-12-30） |
-
+- **量化格式**：GGUF Q8
+- **权重文件大小**：约 4.17GB
+- **建议起测配置**：8 核以上 CPU、16GB 内存
+- **实测状态**：4 核 CPU 加载、概率读出、Ollama 导入运行均已实测通过（2026-12-30）
 
 ### GPU 部署
 
 **GPU 推荐直接加载 bf16 完整权重**，精度无损，约 9GB 显存常驻，无需额外挂载 LoRA 适配器。
-
-
 
 ### 部署命令
 
@@ -220,7 +206,7 @@ python infer.py --gguf gguf/CaseJudge-Decision-4B-Q8_0.gguf --file cases.txt
 ### 推理资源
 
 | 文件 | 格式 | 大小 | 适用 | 下载 |
-|---|---|---:|---|---|
+|---|---|---|---|---|
 | `model-language-0001/0002` 等分片 | bf16 完整权重 | 约 8.5GB | GPU，精度无损 | [Hugging Face](https://huggingface.co/amberhan12/CaseJudge-Decision-4B/tree/main) · [ModelScope](https://modelscope.cn/models/amberhan/CaseJudge-Decision-4B/files) |
 | `gguf/CaseJudge-Decision-4B-Q8_0.gguf` | GGUF Q8 量化 | 约 4.17GB | CPU，llama.cpp / Ollama | [Hugging Face](https://huggingface.co/amberhan12/CaseJudge-Decision-4B/blob/main/gguf/CaseJudge-Decision-4B-Q8_0.gguf) · [ModelScope](https://modelscope.cn/models/amberhan/CaseJudge-Decision-4B/files) |
 
@@ -273,4 +259,4 @@ modelscope download --model amberhan/CaseJudge-Decision-4B
 
 感谢 Qwen 团队开源基础模型。
 
-感谢 LINUX DO 社区。
+感谢 [LINUX DO](https://linux.do) 社区。
